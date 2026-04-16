@@ -30,6 +30,9 @@ export default function Page() {
 
   const [streaming, setStreaming] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  const [cameraFacing, setCameraFacing] = useState<"user" | "environment">(
+    "environment"
+  );
   const [lastInference, setLastInference] = useState<WebRTCOutputData | null>(
     null
   );
@@ -125,7 +128,7 @@ export default function Page() {
       serverUrl: "https://serverless.roboflow.com",
     });
     const stream = await streams.useCamera({
-      video: { facingMode: "environment" },
+      video: { facingMode: cameraFacing },
     });
 
     try {
@@ -198,7 +201,7 @@ export default function Page() {
               Low-latency camera preview with Roboflow inference overlays.
             </p>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center justify-end gap-3">
             {streaming && (
               <span className="inline-flex items-center gap-2 rounded-full border border-emerald-500/30 bg-emerald-950/50 px-3 py-1 text-xs font-medium text-emerald-300">
                 <span className="relative flex h-2 w-2">
@@ -208,6 +211,32 @@ export default function Page() {
                 Live
               </span>
             )}
+            <div className="inline-flex overflow-hidden rounded-xl border border-zinc-700 bg-zinc-900/80 p-1 ring-1 ring-white/5">
+              <button
+                type="button"
+                onClick={() => setCameraFacing("user")}
+                disabled={streaming || connecting}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  cameraFacing === "user"
+                    ? "bg-white text-zinc-900"
+                    : "text-zinc-300 hover:bg-zinc-800"
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                Front
+              </button>
+              <button
+                type="button"
+                onClick={() => setCameraFacing("environment")}
+                disabled={streaming || connecting}
+                className={`rounded-lg px-3 py-2 text-sm font-medium transition ${
+                  cameraFacing === "environment"
+                    ? "bg-white text-zinc-900"
+                    : "text-zinc-300 hover:bg-zinc-800"
+                } disabled:cursor-not-allowed disabled:opacity-50`}
+              >
+                Back
+              </button>
+            </div>
             <button
               type="button"
               onClick={streaming ? stop : start}
